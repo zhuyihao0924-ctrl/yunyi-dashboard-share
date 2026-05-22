@@ -1,0 +1,478 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>云翼智航 BP+PPT 新版 Skill 诊断看板</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #fff;
+      --ink: #172033;
+      --muted: #667085;
+      --line: #d9e1ec;
+      --blue: #2563eb;
+      --cyan: #0891b2;
+      --green: #16a34a;
+      --amber: #d97706;
+      --red: #dc2626;
+      --violet: #7c3aed;
+      --soft-blue: #eaf1ff;
+      --soft-cyan: #e6f7fb;
+      --soft-green: #eaf7ef;
+      --soft-amber: #fff4df;
+      --soft-red: #feecec;
+      --soft-violet: #f0ebff;
+      --shadow: 0 16px 38px rgba(23, 32, 51, .08);
+      font-family: "Microsoft YaHei", "PingFang SC", "Segoe UI", system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(180deg, #edf4ff 0, rgba(245,247,251,0) 340px), var(--bg);
+    }
+    .shell { width: min(1480px, calc(100% - 40px)); margin: 0 auto; padding: 26px 0 52px; }
+    header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 22px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+    h1 { margin: 0 0 8px; font-size: 34px; line-height: 1.15; letter-spacing: 0; }
+    .subtitle { margin: 0; max-width: 940px; color: var(--muted); font-size: 15px; line-height: 1.7; }
+    .grade {
+      min-width: 270px;
+      padding: 15px 18px;
+      border-radius: 8px;
+      border: 1px solid #f1bf69;
+      background: var(--soft-amber);
+    }
+    .grade b { display: block; font-size: 30px; color: #92400e; line-height: 1; margin-bottom: 8px; }
+    .grade span { color: #7c4a03; font-size: 13px; line-height: 1.45; }
+    .grid { display: grid; gap: 16px; }
+    .top { grid-template-columns: .92fr 1.08fr 1fr; }
+    .two { grid-template-columns: 1fr 1fr; margin-top: 16px; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+      min-width: 0;
+    }
+    .panel h2 { margin: 0 0 14px; font-size: 18px; line-height: 1.25; }
+    .note { margin: -6px 0 14px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    .kpi {
+      min-height: 104px;
+      padding: 14px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      background: #fff;
+    }
+    .kpi strong { display: block; font-size: 28px; line-height: 1; margin-bottom: 10px; }
+    .kpi span { display: block; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 25px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .blue { color: #1d4ed8; background: var(--soft-blue); }
+    .cyan { color: #0e7490; background: var(--soft-cyan); }
+    .green { color: #15803d; background: var(--soft-green); }
+    .amber { color: #92400e; background: var(--soft-amber); }
+    .red { color: #b91c1c; background: var(--soft-red); }
+    .violet { color: #6d28d9; background: var(--soft-violet); }
+    .punch-list { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+    .punch {
+      display: grid;
+      grid-template-columns: 42px minmax(0, 1fr);
+      gap: 12px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .punch i {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      color: #fff;
+      font-style: normal;
+      font-weight: 800;
+      background: var(--red);
+    }
+    .punch b { display: block; margin-bottom: 5px; font-size: 15px; }
+    .punch span { display: block; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .risk-bars { display: grid; gap: 12px; }
+    .bar-row { display: grid; gap: 7px; }
+    .bar-head { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+    .bar-head span { color: var(--muted); font-size: 12px; white-space: nowrap; }
+    .bar { height: 10px; overflow: hidden; border-radius: 999px; background: #edf1f6; }
+    .bar i { display: block; height: 100%; border-radius: inherit; }
+    .fill-red { background: var(--red); }
+    .fill-amber { background: var(--amber); }
+    .fill-blue { background: var(--blue); }
+    .fill-green { background: var(--green); }
+    .fill-cyan { background: var(--cyan); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 1060px; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; line-height: 1.55; }
+    th { color: #344054; background: #f8fafc; font-weight: 700; }
+    tbody tr:hover { background: #fbfdff; }
+    .surgery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .surgery {
+      min-height: 210px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+    .surgery h3 { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 0 10px; font-size: 16px; }
+    .surgery p { margin: 0 0 10px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .surgery ul, .questions, .add-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+    .surgery li, .questions li, .add-list li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.52; }
+    .surgery li::before, .questions li::before, .add-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: .62em;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+    .p0 { border-color: #f5a5a5; background: linear-gradient(180deg, #fff, #fff7f7); }
+    .p1 { border-color: #f0c36a; background: linear-gradient(180deg, #fff, #fffaf0); }
+    .p2 { border-color: #9bd6e1; background: linear-gradient(180deg, #fff, #f1fbfd); }
+    .p0 li::before { background: var(--red); }
+    .p1 li::before { background: var(--amber); }
+    .p2 li::before { background: var(--cyan); }
+    .canvas-box { min-height: 282px; display: grid; place-items: center; }
+    canvas { width: 100%; max-width: 440px; aspect-ratio: 1 / .72; }
+    .pipeline {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+      background: #fff;
+    }
+    .step { padding: 14px; min-height: 150px; border-right: 1px solid var(--line); }
+    .step:last-child { border-right: 0; }
+    .step b { display: block; margin-bottom: 8px; font-size: 15px; }
+    .step span { display: block; color: var(--muted); font-size: 13px; line-height: 1.55; }
+    .step::before {
+      content: attr(data-step);
+      display: grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      color: #fff;
+      background: var(--blue);
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .footer { margin: 18px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    @media (max-width: 1150px) {
+      .top, .two, .surgery-grid, .pipeline { grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 760px) {
+      .shell { width: min(100% - 24px, 720px); padding-top: 18px; }
+      header, .top, .two, .surgery-grid, .pipeline, .kpi-grid { grid-template-columns: 1fr; }
+      h1 { font-size: 27px; }
+      .grade { min-width: 0; }
+      .step { border-right: 0; border-bottom: 1px solid var(--line); }
+      .step:last-child { border-bottom: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div>
+        <h1>云翼智航 BP+PPT 新版 Skill 诊断看板</h1>
+        <p class="subtitle">基于 37 页创业计划书与 37 页路演 PPT 生成。诊断重点不是“项目好不好”，而是材料中哪些主张能被证明、哪些容易被评委追问，以及 PPT 是否能在有限时间讲清。</p>
+      </div>
+      <div class="grade">
+        <b>B 级</b>
+        <span>可以参赛，但必须先补合规、试点、财务和订单证据。PPT 建议压到 20-30 页，用图表和数据替代长段文字。</span>
+      </div>
+    </header>
+
+    <section class="grid top">
+      <article class="panel">
+        <h2>诊断总览</h2>
+        <div class="kpi-grid">
+          <div class="kpi"><strong>37+37</strong><span>BP 37 页，PPT 37 页。PPT 建议压到 20-30 页，减少文字密度。</span></div>
+          <div class="kpi"><strong>9</strong><span>高风险关键主张需补证据或降级表述。</span></div>
+          <div class="kpi"><strong>C</strong><span>PPT 路演状态：信息量过大，前 3 页进入项目慢。</span></div>
+          <div class="kpi"><strong>4类</strong><span>混合风险：无人机硬件、共享平台、内容服务、校园合规。</span></div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <h2>评委打穿地图</h2>
+        <ul class="punch-list">
+          <li class="punch">
+            <i>1</i>
+            <div><b>校园飞行合规能不能闭环</b><span>材料写“电子围栏、校内专属试飞空域、≤120 米、实名管控”，但必须证明学校审批、飞行边界、责任主体、保险和用户培训都落地。</span></div>
+          </li>
+          <li class="punch">
+            <i>2</i>
+            <div><b>单校盈利模型是否过于乐观</b><span>30 个点位、日均 8 单、年收入 150 万、净利率 73.82%、回本≤1年，这组财务会被追问订单来源、成本遗漏和真实试点数据。</span></div>
+          </li>
+          <li class="punch">
+            <i>3</i>
+            <div><b>平台冷启动和复制路径</b><span>从单校到漳州 10 所、福建 30 所、全国平台，跨度大；评委会问第一批学校谁签、谁审批、谁负责安全事故。</span></div>
+          </li>
+        </ul>
+      </article>
+
+      <article class="panel">
+        <h2>风险热度</h2>
+        <p class="note">数值越高，越容易在材料评审或答辩中被要求举证。</p>
+        <div class="risk-bars">
+          <div class="bar-row"><div class="bar-head"><b>飞行合规与安全责任</b><span>96 / 100</span></div><div class="bar"><i class="fill-red" style="width:96%"></i></div></div>
+          <div class="bar-row"><div class="bar-head"><b>财务预测可信度</b><span>92 / 100</span></div><div class="bar"><i class="fill-red" style="width:92%"></i></div></div>
+          <div class="bar-row"><div class="bar-head"><b>真实试点与订单</b><span>88 / 100</span></div><div class="bar"><i class="fill-red" style="width:88%"></i></div></div>
+          <div class="bar-row"><div class="bar-head"><b>PPT 路演过载</b><span>84 / 100</span></div><div class="bar"><i class="fill-amber" style="width:84%"></i></div></div>
+          <div class="bar-row"><div class="bar-head"><b>知识产权口径</b><span>70 / 100</span></div><div class="bar"><i class="fill-amber" style="width:70%"></i></div></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>关键主张证据状态表</h2>
+      <p class="note">新版 skill 的核心诊断：逐条判断材料里的强主张是否能写死。</p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>材料主张</th>
+              <th>证据状态</th>
+              <th>评委可能追问</th>
+              <th>建议改法</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>“漳州城市职业学院试点验证商业可行性，单校年营收约 8 万元。”</td>
+              <td><span class="tag amber">待证明</span></td>
+              <td>试点多长时间？实际订单多少？8 万是已发生收入还是模型测算？</td>
+              <td>拆成“已发生数据”和“预测数据”，补订单流水、租赁记录、活动航拍记录、用户反馈。</td>
+            </tr>
+            <tr>
+              <td>“3 台智能机柜部署，15 台无人机投入运营。”</td>
+              <td><span class="tag amber">待证明</span></td>
+              <td>机柜在哪里？是否真正投放给学生使用？设备资产归属和维护责任是谁？</td>
+              <td>补部署照片、设备编号、点位地图、出入库记录、维护日志和校方场地许可。</td>
+            </tr>
+            <tr>
+              <td>“合规经营资质 7 项、已获得授权运营证书、获批校内专属试飞空域。”</td>
+              <td><span class="tag red">不能写死</span></td>
+              <td>7 项具体是什么？授权主体是谁？校内空域是否有书面审批？是否符合无人机飞行管理规定？</td>
+              <td>新增合规清单：营业执照、操控员执照、校方审批、飞行区域图、保险、应急预案、用户协议。</td>
+            </tr>
+            <tr>
+              <td>“飞行高度≤120 米，电子围栏自动禁飞，违规即停飞。”</td>
+              <td><span class="tag amber">待证明</span></td>
+              <td>电子围栏是谁配置？用户是否能绕过？低于 120 米是否一定合规？人群密集区怎么处理？</td>
+              <td>不要把“≤120 米”写成万能合规；补飞行 SOP、禁飞区域、异常处置、责任划分。</td>
+            </tr>
+            <tr>
+              <td>“计划快速复制至漳州 10 所院校，服务超 10 万师生，核心用户 3 万+。”</td>
+              <td><span class="tag red">建议降级</span></td>
+              <td>10 所院校是否有意向书？3 万核心用户怎么定义？谁负责跨校审批？</td>
+              <td>改为“目标覆盖”，并列出已接触/已洽谈/待洽谈学校，不要写成确定成果。</td>
+            </tr>
+            <tr>
+              <td>“2027 年 30 点位，年收入 150 万，净利润 110.7 万，净利率 73.82%。”</td>
+              <td><span class="tag red">口径过满</span></td>
+              <td>人员工资、折旧、保险、维修、坏机、校方分成、渠道费用是否都算进去了？</td>
+              <td>重做保守/标准/乐观三情景财务，净利率不要只给最理想模型。</td>
+            </tr>
+            <tr>
+              <td>“单点位日均 8 单，单机柜日均 2.3 单即可盈亏平衡。”</td>
+              <td><span class="tag amber">待证明</span></td>
+              <td>日均 8 单来自真实试点还是假设？考试周、雨天、禁飞期如何影响订单？</td>
+              <td>补试点日订单曲线，按普通日、活动日、雨天/禁飞日拆分，不要写“无明显淡旺季”。</td>
+            </tr>
+            <tr>
+              <td>“专利 4 项、已受理专利 2 项、授权专利 2 项、申请软著 1 项。”</td>
+              <td><span class="tag amber">待证明</span></td>
+              <td>哪些属于团队，哪些属于合作企业授权？授权范围是否允许参赛和商业使用？</td>
+              <td>做 IP 归属表：权利人、状态、编号、授权期限、可使用范围，避免把合作企业成果写成自有成果。</td>
+            </tr>
+            <tr>
+              <td>PPT 写“全平台内容总曝光量 1000 万+、公众号触达 2 万+学生用户”。</td>
+              <td><span class="tag red">不能写死</span></td>
+              <td>曝光平台是哪几个？后台截图在哪？曝光是否来自项目本身还是媒体低空经济报道？</td>
+              <td>只保留可截图证明的数据，拆分“项目账号传播”和“外部媒体报道”，不要混算。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <h2>能力雷达</h2>
+        <p class="note">项目有真实切口，但“合规、订单、财务、路演浓缩”是主要短板。</p>
+        <div class="canvas-box">
+          <canvas id="radar" width="540" height="390"></canvas>
+        </div>
+      </article>
+      <article class="panel">
+        <h2>PPT 路演诊断</h2>
+        <ul class="questions">
+          <li><b>页数控制：</b>37 页不是不能讲，但信息重复和分节页偏多，建议压到 20-30 页，保留完整项目叙事。</li>
+          <li><b>少字多图：</b>每页只保留 1 个结论 + 1 组图表/数据，避免把 BP 长段文字搬进 PPT。</li>
+          <li><b>前 5 页要快：</b>首页、痛点、解决方案、合规闭环、试点数据应尽快出现，让评委先知道“谁用、怎么安全、是否真实运营”。</li>
+          <li><b>成果页拆图表：</b>Slide 17-18 建议改成成果矩阵，用“已证明 / 待证明 / 意向中”三栏展示合作、专利、软著、机柜、无人机。</li>
+          <li><b>财务页图表化：</b>Slide 24 不要堆文字，拆成订单模型漏斗、收入结构图、成本占比图、回本周期图。</li>
+          <li><b>合规页要可视化：</b>用飞行区域地图、电子围栏示意、责任流程图展示安全闭环，不只写口号。</li>
+        </ul>
+      </article>
+    </section>
+
+    <section class="panel" style="margin-top:16px;">
+      <h2>材料手术刀式改法</h2>
+      <div class="surgery-grid">
+        <article class="surgery p0">
+          <h3>P0 立刻改 <span class="tag red">保命项</span></h3>
+          <p>这些不改，项目会被评委从合规和真实性上直接压住。</p>
+          <ul>
+            <li>新增“校园飞行合规闭环页”：审批、飞手、保险、围栏、应急、责任主体。</li>
+            <li>把“已跑通、已运营、1000万+、10所院校”全部区分为已完成/计划/意向。</li>
+            <li>把 2027 财务模型改成三情景，不再只展示高净利率结果。</li>
+          </ul>
+        </article>
+        <article class="surgery p1">
+          <h3>P1 尽快补 <span class="tag amber">强说服力</span></h3>
+          <p>这些会明显提高材料可信度和答辩稳定性。</p>
+          <ul>
+            <li>补真实订单表：日期、点位、租赁次数、时长、收入、退单/损坏情况。</li>
+            <li>补设备运营表：3 台机柜、15 台无人机的编号、状态、维护、保险。</li>
+            <li>补 IP 与合作归属表：团队自有、企业授权、申请中、已授权分开。</li>
+          </ul>
+        </article>
+        <article class="surgery p2">
+          <h3>P2 表达优化 <span class="tag cyan">提路演</span></h3>
+          <p>证据补硬后，做成完整展示版 PPT：页数适中、少字、多图表。</p>
+          <ul>
+            <li>37 页压到 20-30 页：保留完整章节，但删掉重复分节页和长段文字。</li>
+            <li>把政策、痛点、竞品、财务、成果全部图表化，少用整段说明。</li>
+            <li>首页副标题改成“校园低空共享租赁与安全运营服务”，少用过大的“基础设施”表达。</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <h2>建议新增到 BP/PPT 的 5 张表</h2>
+        <ul class="add-list">
+          <li><b>合规闭环表：</b>法规要求、校方审批、责任主体、保险、飞手/用户培训、应急预案。</li>
+          <li><b>试点运营表：</b>点位、设备数、订单数、租赁时长、收入、损坏率、用户反馈。</li>
+          <li><b>财务情景表：</b>保守/标准/乐观三套订单量、成本、净利润、回本周期。</li>
+          <li><b>合作与 IP 归属表：</b>自有/授权/受理/意向，避免成果口径混乱。</li>
+          <li><b>PPT 路演页序表：</b>20-30 页以内，每页一个结论，用图表和数据替代 BP 长文字。</li>
+        </ul>
+      </article>
+      <article class="panel">
+        <h2>7 天补救路线</h2>
+        <div class="pipeline">
+          <div class="step" data-step="1"><b>合规先补</b><span>收集校方审批、飞行区域图、保险、执照、用户协议和应急预案。</span></div>
+          <div class="step" data-step="2"><b>订单归档</b><span>整理真实租赁记录、航拍服务记录、试点照片、后台截图和用户反馈。</span></div>
+          <div class="step" data-step="3"><b>财务重算</b><span>按雨天/禁飞/淡季影响重算订单，把人员、折旧、坏机、保险全部计入。</span></div>
+          <div class="step" data-step="4"><b>PPT 瘦身</b><span>37 页压到 20-30 页，把文字改成图表、流程图、数据卡和证据截图。</span></div>
+        </div>
+      </article>
+    </section>
+
+    <p class="footer">合规提示：无人机项目涉及飞行安全、校园管理、保险责任和空域规则，本看板只做赛事材料诊断，不替代法务/校方/监管部门审核。正式提交前请结合《无人驾驶航空器飞行管理暂行条例》和民航局实名登记要求人工复核。</p>
+  </main>
+
+  <script>
+    const canvas = document.getElementById("radar");
+    const ctx = canvas.getContext("2d");
+    const labels = ["场景定位", "产品闭环", "合规证据", "试点数据", "财务可信", "PPT表达", "团队资源"];
+    const values = [82, 76, 40, 52, 38, 44, 72];
+    const cx = canvas.width / 2;
+    const cy = canvas.height / 2 + 8;
+    const radius = 142;
+    const rings = 5;
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.font = "15px Microsoft YaHei, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.lineWidth = 1;
+    for (let r = 1; r <= rings; r++) {
+      const rr = radius * r / rings;
+      ctx.beginPath();
+      labels.forEach((_, i) => {
+        const a = -Math.PI / 2 + i * Math.PI * 2 / labels.length;
+        const x = cx + Math.cos(a) * rr;
+        const y = cy + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.closePath();
+      ctx.strokeStyle = r === rings ? "#cbd5e1" : "#e6ebf1";
+      ctx.stroke();
+    }
+    labels.forEach((label, i) => {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / labels.length;
+      const x = cx + Math.cos(a) * radius;
+      const y = cy + Math.sin(a) * radius;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = "#edf1f6";
+      ctx.stroke();
+      const lx = cx + Math.cos(a) * (radius + 38);
+      const ly = cy + Math.sin(a) * (radius + 30);
+      ctx.fillStyle = "#475467";
+      ctx.fillText(label, lx, ly);
+    });
+    ctx.beginPath();
+    values.forEach((v, i) => {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / labels.length;
+      const rr = radius * v / 100;
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr;
+      if (i === 0) ctx.moveTo(x, y);
+      else ctx.lineTo(x, y);
+    });
+    ctx.closePath();
+    ctx.fillStyle = "rgba(37, 99, 235, .16)";
+    ctx.strokeStyle = "#2563eb";
+    ctx.lineWidth = 2;
+    ctx.fill();
+    ctx.stroke();
+    values.forEach((v, i) => {
+      const a = -Math.PI / 2 + i * Math.PI * 2 / labels.length;
+      const rr = radius * v / 100;
+      const x = cx + Math.cos(a) * rr;
+      const y = cy + Math.sin(a) * rr;
+      ctx.beginPath();
+      ctx.arc(x, y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = v < 55 ? "#dc2626" : v < 70 ? "#d97706" : "#16a34a";
+      ctx.fill();
+    });
+  </script>
+</body>
+</html>
